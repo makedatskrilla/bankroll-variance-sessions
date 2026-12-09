@@ -1,0 +1,21 @@
+Bankroll Variance Sessions data, code and page text are licensed under the
+Creative Commons Attribution 4.0 International License.
+
+You are free to share and adapt the material, including the
+CSV tables and the Python code, as long as you give appropriate
+credit, provide a link to the license, and indicate if changes
+were made.
+
+License deed:
+https://creativecommons.org/licenses/by/4.0/
+
+Full legal code:
+https://creativecommons.org/licenses/by/4.0/legalcode
+
+Suggested credit:
+Bankroll Variance Sessions (https://makedatskrilla.github.io/bankroll-variance-sessions/)
+
+The blackjack outcome probabilities in data/per-bet-outcomes.csv are taken
+from the Wizard of Odds table "6 Decks S17 DA2 DAS LS RSA P3X, One Hand"
+(https://wizardofodds.com/games/blackjack/appendix/4/) and are credited to
+that source.

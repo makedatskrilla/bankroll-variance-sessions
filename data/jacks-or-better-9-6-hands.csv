@@ -1,0 +1,11 @@
+hand,pays,combinations
+Royal flush,800,493512264
+Straight flush,50,2178883296
+Four of a kind,25,47093167764
+Full house,9,229475482596
+Flush,6,219554786160
+Straight,4,223837565784
+Three of a kind,3,1484003070324
+Two pair,2,2576946164148
+Jacks or better,1,4277372890968
+Nothing,0,10872274993896

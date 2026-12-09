@@ -1,0 +1,7 @@
+game_id,game,house_edge_pct,variance_per_bet,sd_per_bet,win_rate_pct,biggest_net_win,bets_until_edge_equals_1_sd,source
+roulette_red,"European roulette, red or black",2.7027,0.9993,0.9996,48.65,1.0000,1368,"Exact. 18 of 37 pockets win, pays 1 to 1."
+roulette_straight,"European roulette, single number",2.7027,34.0804,5.8378,2.70,35.0000,46656,"Exact. 1 of 37 pockets wins, pays 35 to 1."
+blackjack,"Blackjack, 6 decks S17 DAS LS, basic strategy",0.2773,1.3031,1.1415,42.43,8.0000,169494,"Wizard of Odds net win table for one hand, 6 decks S17 DA2 DAS LS RSA P3X. Probabilities rescaled by 1.00000000 to sum to 1."
+jacks_or_better,"Jacks or Better 9/6, best play",0.4561,19.5147,4.4175,24.00,799.0000,938101,"Exact over all deals and holds, from the video-poker-paytables project."
+dice_2x,"Dice roll over 50.00, 0.1% edge",0.1000,0.9982,0.9991,50.00,0.9982,998201,"Exact. 5,000 of 10,001 outcomes win, multiplier 0.999 x 10,001 / 5,000."
+dice_10x,"Dice roll over 90.00, 0.1% edge",0.1000,8.9830,2.9972,10.00,8.9910,8983007,"Exact. 1,000 of 10,001 outcomes win, multiplier 0.999 x 10,001 / 1,000."

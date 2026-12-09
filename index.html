@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Casino Variance and Bankroll: What 100 to 5,000 Bets Look Like</title>
+  <meta name="description" content="Exact session results and risk of ruin for blackjack, roulette, Jacks or Better and dice at flat 1 unit bets. Chance of being ahead, the 90% range and how often a bankroll of 20 to 200 units goes broke. Open data and Python code.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://makedatskrilla.github.io/bankroll-variance-sessions/">
+  <style>
+:root {
+  --bg: #f3efe6;
+  --paper: #fbf8f1;
+  --ink: #1e1a14;
+  --muted: #5b564c;
+  --line: #d7d0c2;
+  --accent: #1f4a43;
+  --link: #1a4d6e;
+  --th: #ece6d8;
+  --band: #e7f0ed;
+}
+* { box-sizing: border-box; }
+html { font-size: 18px; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  line-height: 1.55;
+}
+a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { color: var(--accent); }
+.wrap { max-width: 960px; margin: 0 auto; padding: 0 1.25rem 4rem; }
+header.hero {
+  padding: 2.4rem 0 1.4rem;
+  border-bottom: 1px solid var(--line);
+}
+p.kicker {
+  margin: 0 0 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.72rem;
+  color: var(--accent);
+  font-weight: 700;
+}
+h1, h2, h3 {
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, "Times New Roman", serif;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+}
+h1 { font-size: clamp(2rem, 4vw, 2.8rem); margin: 0 0 0.6rem; }
+h2 { font-size: 1.6rem; margin: 2.4rem 0 0.8rem; }
+h3 { font-size: 1.2rem; margin: 1.6rem 0 0.5rem; }
+.lede { font-size: 1.08rem; max-width: 42rem; margin: 0 0 1rem; }
+.meta {
+  display: flex; flex-wrap: wrap; gap: 0.5rem 1rem;
+  color: var(--muted); font-size: 0.9rem; margin: 0;
+}
+.meta a { color: inherit; }
+nav.toc {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 1rem 1.2rem;
+  margin: 1.6rem 0 0;
+}
+nav.toc h2 { margin: 0 0 0.5rem; font-size: 1.05rem; }
+nav.toc ol { margin: 0; padding-left: 1.2rem; }
+nav.toc li { margin: 0.2rem 0; }
+section p { max-width: 42.5rem; }
+.note, .callout {
+  max-width: 42.5rem;
+  border-left: 3px solid var(--accent);
+  padding: 0.2rem 0 0.2rem 1rem;
+  margin: 1rem 0 1.2rem;
+  color: var(--ink);
+}
+.table-wrap {
+  overflow-x: auto;
+  margin: 1rem 0 1.4rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.92rem; }
+caption {
+  text-align: left; font-weight: 600; padding: 0.8rem 0.9rem 0.4rem;
+  font-family: Georgia, "Times New Roman", serif; font-size: 1rem;
+  caption-side: top;
+}
+th, td { padding: 0.55rem 0.8rem; border-top: 1px solid var(--line); vertical-align: top; text-align: left; }
+thead th { background: var(--th); border-top: 0; font-size: 0.8rem; letter-spacing: 0.02em; text-transform: uppercase; }
+tbody th { font-weight: 600; min-width: 16rem; }
+.game { display: block; }
+.variant { display: block; font-weight: 400; color: var(--muted); font-size: 0.86rem; padding-top: 0.15rem; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: nowrap; }
+tbody tr:nth-child(even) { background: #f3eee4; }
+.sources { list-style: none; padding: 0; }
+.sources li { margin: 0 0 0.7rem; max-width: 45rem; padding-left: 1.6rem; position: relative; }
+.sources li span.n { position: absolute; left: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+footer {
+  margin-top: 3rem; padding-top: 1.2rem; border-top: 1px solid var(--line);
+  color: var(--muted); font-size: 0.9rem;
+}
+footer p { max-width: 42.5rem; }
+code, .file { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88em; }
+@media (max-width: 640px) {
+  html { font-size: 17px; }
+  .wrap { padding: 0 0.9rem 3rem; }
+  table { font-size: 0.86rem; }
+  tbody th { min-width: 14rem; }
+}
+@media print {
+  body { background: #fff; }
+  a { color: inherit; text-decoration: none; }
+  nav.toc { break-after: avoid; }
+  .table-wrap { border: 1px solid #ccc; }
+}
+.cards { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: nowrap; }
+.red { color: #a3312a; }
+
+pre { background: var(--paper); border: 1px solid var(--line); padding: 0.9rem 1rem; overflow-x: auto; font-size: 0.82rem; line-height: 1.45; max-width: 100%; }
+td.hash { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8rem; word-break: break-all; }
+figure { margin: 1.2rem 0; } figure img { width: 100%; height: auto; border: 1px solid var(--line); } figcaption { color: var(--muted); font-size: 0.88rem; margin-top: 0.4rem; max-width: 42.5rem; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <p class="kicker">Open data project</p>
+      <h1>Casino variance and bankroll: what a session really looks like</h1>
+      <p class="lede">The house edge tells you what a game costs over millions of bets. A real session is a few hundred or a few thousand bets, and over that stretch the swings are far bigger than the edge. This page works out, exactly, how 100, 1,000 and 5,000 flat bets play out on six common bets, how often you finish ahead, and how often a bankroll of 20 to 200 units runs dry.</p>
+      <p class="meta"><span>Last computed 9 December 2026</span><a href="data/session-results.csv">session-results.csv</a><a href="data/risk-of-ruin.csv">risk-of-ruin.csv</a><a href="data/per-bet-stats.csv">per-bet-stats.csv</a><a href="code/variance.py">variance.py</a><a href="https://github.com/makedatskrilla/bankroll-variance-sessions">Source on GitHub</a></p>
+      <nav class="toc">
+        <h2>Contents</h2>
+        <ol>
+          <li><a href="#games">The six bets and their numbers per bet</a></li>
+          <li><a href="#sessions">What 100, 1,000 and 5,000 bets look like</a></li>
+          <li><a href="#chart">The range over 1,000 bets</a></li>
+          <li><a href="#ruin">How often a bankroll goes broke</a></li>
+          <li><a href="#long-run">When the edge starts to show</a></li>
+          <li><a href="#method">Method and checks</a></li>
+          <li><a href="#sources">Files, sources and related data</a></li>
+        </ol>
+      </nav>
+    </header>
+
+    <section id="games">
+      <h2>The six bets and their numbers per bet</h2>
+      <p>Every bet is 1 unit. A result of +1 means you won one bet size, &minus;1 means you lost it. The house edge is the average loss per unit bet. The standard deviation (SD) measures how far a single result usually lands from that average. It is the number that drives the swings.</p>
+      <div class="table-wrap"><table><caption>Per bet, flat 1 unit</caption>
+      <thead><tr><th>Game</th><th class="num">House edge</th><th class="num">SD per bet</th><th class="num">Win rate</th><th class="num">Biggest net win</th></tr></thead>
+      <tbody>
+<tr><th><span class="game">European roulette</span><span class="variant">red or black</span></th><td class="num">2.703%</td><td class="num">1.000</td><td class="num">48.65%</td><td class="num">1.00</td></tr>
+<tr><th><span class="game">European roulette</span><span class="variant">single number</span></th><td class="num">2.703%</td><td class="num">5.838</td><td class="num">2.70%</td><td class="num">35.00</td></tr>
+<tr><th><span class="game">Blackjack</span><span class="variant">6 decks S17 DAS LS, basic strategy</span></th><td class="num">0.277%</td><td class="num">1.141</td><td class="num">42.43%</td><td class="num">8.00</td></tr>
+<tr><th><span class="game">Jacks or Better 9/6</span><span class="variant">best play</span></th><td class="num">0.456%</td><td class="num">4.418</td><td class="num">24.00%</td><td class="num">799.00</td></tr>
+<tr><th><span class="game">Dice roll over 50.00</span><span class="variant">0.1% edge</span></th><td class="num">0.100%</td><td class="num">0.999</td><td class="num">50.00%</td><td class="num">1.00</td></tr>
+<tr><th><span class="game">Dice roll over 90.00</span><span class="variant">0.1% edge</span></th><td class="num">0.100%</td><td class="num">2.997</td><td class="num">10.00%</td><td class="num">8.99</td></tr>
+      </tbody></table></div>
+      <p>Win rate is the share of bets that end with a net profit. In blackjack a push or a surrendered hand is not a win, and in Jacks or Better a pair of jacks only returns the bet. The two roulette bets have the same edge but very different SD, which is the whole story of this page in one row.</p>
+      <p>The blackjack row uses the net win table Wizard of Odds publishes for six decks, dealer stands on soft 17, double after split and late surrender, played with basic strategy. A longer write up on blackjack swings and standard deviation is <a href="https://whyduel.com/blog/blackjack-variance-standard-deviation">here</a>. The dice rows are roll over bets on 10,001 outcomes at a 0.1% edge, the edge seen on every recorded bet in <a href="https://makedatskrilla.github.io/provably-fair-dice/">Provably Fair Dice</a>.</p>
+    </section>
+
+    <section id="sessions">
+      <h2>What 100, 1,000 and 5,000 bets look like</h2>
+      <p>These are exact distributions of the total result, not simulations. "Ahead" is the chance of finishing with more than you started. The 5th and 95th percentiles bound the middle 90% of sessions.</p>
+      <div class="table-wrap"><table><caption>100 bets</caption>
+<thead><tr><th>Game</th><th class="num">Expected</th><th class="num">SD</th><th class="num">Ahead</th><th class="num">5th pct</th><th class="num">Median</th><th class="num">95th pct</th></tr></thead>
+<tbody>
+<tr><th><span class="game">European roulette</span><span class="variant">red or black</span></th><td class="num">&minus;2.70</td><td class="num">10.0</td><td class="num">35.5%</td><td class="num">&minus;20.0</td><td class="num">&minus;2.0</td><td class="num">+14.0</td></tr>
+<tr><th><span class="game">European roulette</span><span class="variant">single number</span></th><td class="num">&minus;2.70</td><td class="num">58.4</td><td class="num">50.9%</td><td class="num">&minus;100.0</td><td class="num">+8.0</td><td class="num">+116.0</td></tr>
+<tr><th><span class="game">Blackjack</span><span class="variant">6 decks S17 DAS LS, basic strategy</span></th><td class="num">&minus;0.28</td><td class="num">11.4</td><td class="num">48.0%</td><td class="num">&minus;19.0</td><td class="num">&minus;0.5</td><td class="num">+18.5</td></tr>
+<tr><th><span class="game">Jacks or Better 9/6</span><span class="variant">best play</span></th><td class="num">&minus;0.46</td><td class="num">44.2</td><td class="num">39.2%</td><td class="num">&minus;30.0</td><td class="num">&minus;5.0</td><td class="num">+33.0</td></tr>
+<tr><th><span class="game">Dice roll over 50.00</span><span class="variant">0.1% edge</span></th><td class="num">&minus;0.10</td><td class="num">10.0</td><td class="num">46.0%</td><td class="num">&minus;16.1</td><td class="num">&minus;0.1</td><td class="num">+15.9</td></tr>
+<tr><th><span class="game">Dice roll over 90.00</span><span class="variant">0.1% edge</span></th><td class="num">&minus;0.10</td><td class="num">30.0</td><td class="num">41.7%</td><td class="num">&minus;50.0</td><td class="num">&minus;0.1</td><td class="num">+49.9</td></tr>
+</tbody></table></div>
+      <div class="table-wrap"><table><caption>1,000 bets</caption>
+<thead><tr><th>Game</th><th class="num">Expected</th><th class="num">SD</th><th class="num">Ahead</th><th class="num">5th pct</th><th class="num">Median</th><th class="num">95th pct</th></tr></thead>
+<tbody>
+<tr><th><span class="game">European roulette</span><span class="variant">red or black</span></th><td class="num">&minus;27.03</td><td class="num">31.6</td><td class="num">18.8%</td><td class="num">&minus;80.0</td><td class="num">&minus;28.0</td><td class="num">+24.0</td></tr>
+<tr><th><span class="game">European roulette</span><span class="variant">single number</span></th><td class="num">&minus;27.03</td><td class="num">184.6</td><td class="num">45.1%</td><td class="num">&minus;316.0</td><td class="num">&minus;28.0</td><td class="num">+296.0</td></tr>
+<tr><th><span class="game">Blackjack</span><span class="variant">6 decks S17 DAS LS, basic strategy</span></th><td class="num">&minus;2.77</td><td class="num">36.1</td><td class="num">46.6%</td><td class="num">&minus;62.0</td><td class="num">&minus;3.0</td><td class="num">+56.5</td></tr>
+<tr><th><span class="game">Jacks or Better 9/6</span><span class="variant">best play</span></th><td class="num">&minus;4.56</td><td class="num">139.7</td><td class="num">34.6%</td><td class="num">&minus;120.0</td><td class="num">&minus;25.0</td><td class="num">+100.0</td></tr>
+<tr><th><span class="game">Dice roll over 50.00</span><span class="variant">0.1% edge</span></th><td class="num">&minus;1.00</td><td class="num">31.6</td><td class="num">48.6%</td><td class="num">&minus;52.9</td><td class="num">&minus;0.9</td><td class="num">+51.0</td></tr>
+<tr><th><span class="game">Dice roll over 90.00</span><span class="variant">0.1% edge</span></th><td class="num">&minus;1.00</td><td class="num">94.8</td><td class="num">47.3%</td><td class="num">&minus;150.8</td><td class="num">&minus;0.9</td><td class="num">+159.0</td></tr>
+</tbody></table></div>
+      <div class="table-wrap"><table><caption>5,000 bets</caption>
+<thead><tr><th>Game</th><th class="num">Expected</th><th class="num">SD</th><th class="num">Ahead</th><th class="num">5th pct</th><th class="num">Median</th><th class="num">95th pct</th></tr></thead>
+<tbody>
+<tr><th><span class="game">European roulette</span><span class="variant">red or black</span></th><td class="num">&minus;135.14</td><td class="num">70.7</td><td class="num">2.7%</td><td class="num">&minus;252.0</td><td class="num">&minus;136.0</td><td class="num">&minus;18.0</td></tr>
+<tr><th><span class="game">European roulette</span><span class="variant">single number</span></th><td class="num">&minus;135.14</td><td class="num">412.8</td><td class="num">38.0%</td><td class="num">&minus;788.0</td><td class="num">&minus;140.0</td><td class="num">+544.0</td></tr>
+<tr><th><span class="game">Blackjack</span><span class="variant">6 decks S17 DAS LS, basic strategy</span></th><td class="num">&minus;13.86</td><td class="num">80.7</td><td class="num">43.0%</td><td class="num">&minus;146.5</td><td class="num">&minus;14.0</td><td class="num">+119.0</td></tr>
+<tr><th><span class="game">Jacks or Better 9/6</span><span class="variant">best play</span></th><td class="num">&minus;22.80</td><td class="num">312.4</td><td class="num">27.9%</td><td class="num">&minus;334.0</td><td class="num">&minus;101.0</td><td class="num">+712.0</td></tr>
+<tr><th><span class="game">Dice roll over 50.00</span><span class="variant">0.1% edge</span></th><td class="num">&minus;5.00</td><td class="num">70.7</td><td class="num">46.9%</td><td class="num">&minus;120.4</td><td class="num">&minus;4.5</td><td class="num">+111.4</td></tr>
+<tr><th><span class="game">Dice roll over 90.00</span><span class="variant">0.1% edge</span></th><td class="num">&minus;5.00</td><td class="num">211.9</td><td class="num">48.7%</td><td class="num">&minus;354.2</td><td class="num">&minus;4.5</td><td class="num">+345.2</td></tr>
+</tbody></table></div>
+      <p>Three things stand out.</p>
+      <p>At red or black the edge wins quickly. After 1,000 spins only 18.8% of players are ahead, and after 5,000 it is 2.7%.</p>
+      <p>Low edge games stay close to a coin flip for a long time. After 5,000 hands of basic strategy blackjack 43.0% of players are still ahead, and the 0.1% dice bet at 2x sits at 46.9%.</p>
+      <p>In Jacks or Better the median player does much worse than the average. Over 5,000 hands the expected result is &minus;22.8 units but the median is &minus;101.0. A royal flush pays 800 for 1 and shows up about once in 40,000 hands, so it lifts the average while most sessions never see one.</p>
+    </section>
+
+    <section id="chart">
+      <h2>The range over 1,000 bets</h2>
+      <figure>
+        <img src="chart.svg" alt="Four panels showing the middle 90 percent range, the median and the expected result of a session from 0 to 1,000 bets for roulette red or black, blackjack, Jacks or Better 9/6 and roulette single number" width="960" height="640">
+        <figcaption>Middle 90% of sessions (shaded), median (solid) and expected result (dashed), computed exactly every 50 bets. Data in data/percentile-paths.csv.</figcaption>
+      </figure>
+      <p>The shaded band grows with the square root of the number of bets. The dashed expected line falls in a straight line. Early on the band dominates, which is why short sessions feel random. On red or black the dashed line catches the band fast. On a single number the band is so wide that the edge barely shows in 1,000 spins.</p>
+    </section>
+
+    <section id="ruin">
+      <h2>How often a bankroll goes broke</h2>
+      <p>A session counts as broke if the running result ever reaches minus the bankroll within 1,000 bets. Each cell is 100,000 simulated sessions with a fixed seed, so the numbers can be rebuilt to the last digit.</p>
+      <div class="table-wrap"><table><caption>Chance of going broke within 1,000 flat bets</caption>
+      <thead><tr><th>Game</th><th class="num">20 units</th><th class="num">50 units</th><th class="num">100 units</th><th class="num">200 units</th></tr></thead>
+      <tbody>
+<tr><th><span class="game">European roulette</span><span class="variant">red or black</span></th><td class="num">79.1%</td><td class="num">34.7%</td><td class="num">1.7%</td><td class="num">0.0%</td></tr>
+<tr><th><span class="game">European roulette</span><span class="variant">single number</span></th><td class="num">92.9%</td><td class="num">81.9%</td><td class="num">63.7%</td><td class="num">31.7%</td></tr>
+<tr><th><span class="game">Blackjack</span><span class="variant">6 decks S17 DAS LS, basic strategy</span></th><td class="num">60.0%</td><td class="num">18.1%</td><td class="num">0.7%</td><td class="num">0.0%</td></tr>
+<tr><th><span class="game">Jacks or Better 9/6</span><span class="variant">best play</span></th><td class="num">83.2%</td><td class="num">54.4%</td><td class="num">16.1%</td><td class="num">0.1%</td></tr>
+<tr><th><span class="game">Dice roll over 50.00</span><span class="variant">0.1% edge</span></th><td class="num">52.6%</td><td class="num">11.3%</td><td class="num">0.1%</td><td class="num">0.0%</td></tr>
+<tr><th><span class="game">Dice roll over 90.00</span><span class="variant">0.1% edge</span></th><td class="num">83.3%</td><td class="num">59.4%</td><td class="num">28.6%</td><td class="num">3.0%</td></tr>
+      </tbody></table></div>
+      <p>A bankroll of 100 units almost never runs out over 1,000 hands of blackjack or 2x dice. The same 100 units is gone in about 64% of sessions on a single roulette number and 29% on 10x dice, even though the 10x dice bet has a tiny edge. High variance bets need a bigger bankroll for the same play time, whatever the edge.</p>
+      <p>For red or black the chance can also be worked out exactly with a simple state model. The simulation lands within its sampling error:</p>
+      <div class="table-wrap"><table><caption>Red or black, 1,000 spins: simulation against exact</caption>
+      <thead><tr><th>Bankroll</th><th class="num">Simulated</th><th class="num">Std error (pts)</th><th class="num">Exact</th></tr></thead>
+      <tbody>
+<tr><th>20 units</th><td class="num">79.06%</td><td class="num">0.13</td><td class="num">79.01%</td></tr>
+<tr><th>50 units</th><td class="num">34.70%</td><td class="num">0.15</td><td class="num">34.50%</td></tr>
+<tr><th>100 units</th><td class="num">1.69%</td><td class="num">0.04</td><td class="num">1.70%</td></tr>
+<tr><th>200 units</th><td class="num">0.00%</td><td class="num">0.00</td><td class="num">0.00%</td></tr>
+      </tbody></table></div>
+    </section>
+
+    <section id="long-run">
+      <h2>When the edge starts to show</h2>
+      <p>One way to put the two forces side by side: the expected loss after N bets is the edge times N, and the typical swing is the SD times the square root of N. The two are equal after (SD / edge)&sup2; bets. Before that point luck is bigger than the edge.</p>
+      <div class="table-wrap"><table><caption>Bets until the expected loss equals one standard deviation</caption>
+      <thead><tr><th>Game</th><th class="num">Bets</th></tr></thead>
+      <tbody>
+<tr><th><span class="game">European roulette</span><span class="variant">red or black</span></th><td class="num">1,368</td></tr>
+<tr><th><span class="game">European roulette</span><span class="variant">single number</span></th><td class="num">46,656</td></tr>
+<tr><th><span class="game">Blackjack</span><span class="variant">6 decks S17 DAS LS, basic strategy</span></th><td class="num">169,494</td></tr>
+<tr><th><span class="game">Jacks or Better 9/6</span><span class="variant">best play</span></th><td class="num">938,101</td></tr>
+<tr><th><span class="game">Dice roll over 50.00</span><span class="variant">0.1% edge</span></th><td class="num">998,201</td></tr>
+<tr><th><span class="game">Dice roll over 90.00</span><span class="variant">0.1% edge</span></th><td class="num">8,983,007</td></tr>
+      </tbody></table></div>
+      <p>Red or black reaches that point after about 1,400 spins. Basic strategy blackjack needs well over a hundred thousand hands, and the 0.1% dice bets need around a million or more. A low edge does not make a game safe, it makes the outcome of any one session mostly luck.</p>
+    </section>
+
+    <section id="method">
+      <h2>Method and checks</h2>
+      <p>Each bet is a table of net results and probabilities, listed in data/per-bet-outcomes.csv. For roulette, blackjack and video poker the session result is computed exactly by convolving that table with itself N times on a half unit grid, using an FFT. The two dice bets have only win or lose, so the binomial distribution gives the exact result. Risk of ruin uses 100,000 simulated sessions per game with numpy and seed 20261209 plus the row number.</p>
+      <ul>
+        <li>The Jacks or Better 9/6 hand counts give a return of 99.5439%, the 0.99543904 Wizard of Odds publishes for the paytable, and a variance of 19.515 per hand.</li>
+        <li>Blackjack variance 1.303 and house edge 0.277% match the figures printed under the Wizard of Odds table (1.303 and 0.28%).</li>
+        <li>Red or black variance is 1 &minus; (1/37)&sup2; = 0.99927.</li>
+        <li>The simulated risk of ruin for red or black matches the exact state model within 1.5 standard errors on every bankroll.</li>
+      </ul>
+      <p>Limits. Flat betting only, no betting systems. Blackjack is one hand at a time under one rule set, and its table probabilities are rounded to 8 decimals, so they are rescaled to sum to exactly 1. Busting is counted when the running result reaches minus the bankroll, which ignores that a double or split in blackjack can need more than 1 unit on the table.</p>
+    </section>
+
+    <section id="sources">
+      <h2>Files, sources and related data</h2>
+      <div class="table-wrap"><table><caption>Files</caption>
+      <thead><tr><th>File</th><th>What it holds</th></tr></thead>
+      <tbody>
+<tr><th class="file"><a href="data/per-bet-outcomes.csv">data/per-bet-outcomes.csv</a></th><td>Net result and probability of every outcome for the six bets.</td></tr>
+<tr><th class="file"><a href="data/per-bet-stats.csv">data/per-bet-stats.csv</a></th><td>House edge, variance, SD, win rate, biggest win and bets until the edge equals one SD.</td></tr>
+<tr><th class="file"><a href="data/session-results.csv">data/session-results.csv</a></th><td>Exact session results for 100, 1,000 and 5,000 bets with percentiles.</td></tr>
+<tr><th class="file"><a href="data/risk-of-ruin.csv">data/risk-of-ruin.csv</a></th><td>Chance of going broke within 1,000 bets for four bankrolls, with standard error.</td></tr>
+<tr><th class="file"><a href="data/percentile-paths.csv">data/percentile-paths.csv</a></th><td>5th, 50th and 95th percentile every 50 bets, used for the chart.</td></tr>
+<tr><th class="file"><a href="data/jacks-or-better-9-6-hands.csv">data/jacks-or-better-9-6-hands.csv</a></th><td>Final hand counts for 9/6 Jacks or Better with best play.</td></tr>
+<tr><th class="file"><a href="code/variance.py">code/variance.py</a></th><td>Outcome tables, exact session distributions and the ruin simulation.</td></tr>
+<tr><th class="file"><a href="code/build_data.py">code/build_data.py</a></th><td>Rebuilds every CSV in under a minute. Needs numpy and scipy.</td></tr>
+<tr><th class="file"><a href="code/make_chart.py">code/make_chart.py</a></th><td>Draws chart.svg from the percentile file.</td></tr>
+      </tbody></table></div>
+      <ol class="sources">
+        <li><span class="n">1.</span> Wizard of Odds, <a href="https://wizardofodds.com/games/blackjack/appendix/4/">Variance in Blackjack</a>. Net win table for one hand, 6 decks S17 DA2 DAS LS RSA P3X.</li>
+        <li><span class="n">2.</span> <a href="https://makedatskrilla.github.io/video-poker-paytables/">Video Poker Paytables</a>. Exact 9/6 Jacks or Better hand counts under best play, checked against Wizard of Odds.</li>
+        <li><span class="n">3.</span> <a href="https://makedatskrilla.github.io/provably-fair-dice/">Provably Fair Dice</a>. The roll over formula on 10,001 outcomes and the 0.1% edge used for the dice rows.</li>
+        <li><span class="n">4.</span> Kaggle dataset, <a href="https://www.kaggle.com/datasets/makedatskrilla/casino-session-variance-and-risk-of-ruin">Casino Session Variance and Risk of Ruin</a>. The same CSV files.</li>
+        <li><span class="n">5.</span> Kaggle notebook, <a href="https://www.kaggle.com/code/makedatskrilla/how-big-a-bankroll-casino-variance-in-python">How Big a Bankroll? Casino Variance in Python</a>. The calculations run on the dataset, with charts.</li>
+        <li><span class="n">6.</span> <a href="https://makedatskrilla.github.io/house-edge-index/">House Edge Index</a>. Sourced house edge and RTP figures for blackjack, roulette, video poker, slots and more.</li>
+        <li><span class="n">7.</span> <a href="https://makedatskrilla.github.io/blackjack-strategy-cost/">Blackjack Strategy Cost</a>. Computed blackjack strategy charts and what each mistake costs.</li>
+      </ol>
+    </section>
+
+    <footer>
+      <p>This is an independent data project. It is not affiliated with, endorsed by or operated by any casino. Long run figures and probabilities only, not advice to play.</p>
+      <p>Data, code and page text are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International</a>. Please credit "Bankroll Variance Sessions" and link back to this page when you reuse the tables.</p>
+    </footer>
+  </div>
+</body>
+</html>
